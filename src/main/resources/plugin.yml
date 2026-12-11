@@ -1,0 +1,16 @@
+name: ShrubDeaths
+version: '${version}'
+main: shrub.deaths.ShrubDeaths
+api-version: '26.3'
+description: "Posts player deaths to Discord, worded exactly as the game says it."
+website: https://github.com/Tann2019/shrub-deaths
+authors: [Tan2019]
+softdepend: [Statusbot]
+commands:
+  shrubdeaths:
+    description: Check the Discord death messages (preview posts nothing; test posts to Discord)
+    usage: /shrubdeaths <preview|test|reload>
+    permission: shrubdeaths.admin
+permissions:
+  shrubdeaths.admin:
+    default: op

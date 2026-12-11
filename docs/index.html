@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShrubDeaths: Death notices</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23A33A3A' d='M1 1h6v6H1z'/%3E%3Cpath fill='%23fff' fill-opacity='.45' d='M1 1h6v1H1zM3 3h2v2H3z'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Interactive guide to ShrubDeaths, a Minecraft Paper plugin that posts death messages to Discord, with a name check that shows the Markdown escaping.">
+<meta name="description" content="Every player death posted to Discord, worded as the game says it.">
+<meta property="og:title" content="ShrubDeaths: Death notices">
+<meta property="og:description" content="Every player death posted to Discord, worded as the game says it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tann2019.github.io/shrub-deaths/">
+<meta property="og:image" content="https://tann2019.github.io/shrub-deaths/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Commissioner:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* ==== guide base: the same block in every plugin page ==== */
+:root {
+  --paper: #E7ECE3;      /* pale stone-green, not cream */
+  --panel: #F3F6F0;
+  --ink: #1E2A20;        /* moss-black */
+  --muted: #586A5C;
+  --line: #C7D1C4;
+  --good: #2F7D3A;
+  --bad: #B8382F;
+  --accent: #A8682A;     /* each page sets its own after this block */
+  --display: "Marcellus", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --body: "Commissioner", "Segoe UI", system-ui, sans-serif;
+  --pixel: "Silkscreen", "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131A15; --panel: #1A231C; --ink: #E2EADE; --muted: #9AAB9D; --line: #2C392F;
+    --good: #7FD08A; --bad: #F07A70; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131A15; --panel: #1A231C; --ink: #E2EADE; --muted: #9AAB9D; --line: #2C392F;
+  --good: #7FD08A; --bad: #F07A70; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); }
+img, svg { max-width: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 60rem; margin: 0 auto; padding-inline: 16px; padding-block: 1.4rem 4rem; display: grid; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); letter-spacing: .01em; }
+h2 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: .18em; }
+a:hover { text-decoration-color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 48ch; }
+.crumbs { font-size: .9rem; color: var(--muted); margin-bottom: -2rem; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+header { display: grid; gap: .8rem; }
+.rule { height: 6px; width: 7.5rem; border-radius: 1px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 18px, transparent 18px 24px); }
+section { display: grid; gap: 1.2rem; }
+kbd { font: .78rem/1 var(--pixel); background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 4px; padding: .18rem .4rem; color: var(--ink); white-space: nowrap; }
+.btn { font: 500 .95rem var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: .45rem .95rem; cursor: pointer; display: inline-flex; gap: .5rem; align-items: center; }
+.btn[aria-pressed="true"], .btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.chips li { font-size: .9rem; padding: .2rem .6rem; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); }
+.chips.yes li { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.chips.no li { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 60%, transparent); }
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem; }
+.blocks h3 { margin-bottom: .5rem; }
+.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; }
+.ref dl { margin: 0; display: grid; gap: .75rem; align-content: start; }
+.ref dt { font-weight: 600; }
+.ref dd { margin: .1rem 0 0; color: var(--muted); }
+.numbers { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem 1rem; margin: 0; align-content: start; }
+.numbers dt { font: 1.25rem/1.2 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.numbers dd { margin: 0; color: var(--muted); align-self: center; }
+.note { font-size: .9rem; color: var(--muted); }
+/* Minecraft-looking bits: a chest menu, chat lines, the action bar */
+.mc { font-family: var(--pixel); }
+.mcmenu { background: #C6C6C6; color: #3F3F3F; padding: clamp(6px, 1.4vw, 12px); border: 2px solid; border-color: #fff #555 #555 #fff;
+  box-shadow: 0 0 0 2px #000; font: clamp(.6rem, 1.6vw, .8rem)/1.3 var(--pixel); width: max-content; max-width: 100%; }
+.mcmenu .t { margin-bottom: .55em; }
+.mcmenu .row { display: flex; gap: 2px; }
+.mcmenu .slot { width: clamp(28px, 7vw, 40px); aspect-ratio: 1; background: #8B8B8B; border: 2px solid; border-color: #373737 #fff #fff #373737;
+  display: grid; place-items: center; position: relative; padding: 0; font: inherit; color: #fff; }
+button.slot { cursor: pointer; }
+.mcmenu .slot:hover, .mcmenu .slot.hover { background: #b5b5b5; }
+.mcmenu .slot svg { width: 76%; height: 76%; image-rendering: pixelated; }
+.mcmenu .slot .n { position: absolute; right: 2px; bottom: 0; font: .62rem/1 var(--pixel); color: #fff; text-shadow: 1px 1px 0 #3f3f3f; }
+.mctip { background: #100010; color: #fff; border: 2px solid #2b0b5e; padding: .4em .55em; font: clamp(.6rem, 1.6vw, .8rem)/1.35 var(--pixel); width: max-content; max-width: 100%; }
+.chat { background: rgba(0, 0, 0, .55); color: #fff; font: clamp(.62rem, 1.7vw, .82rem)/1.5 var(--pixel); padding: .5em .7em; border-radius: 2px;
+  display: grid; gap: .1em; text-shadow: 1px 1px 0 #3f3f3f; overflow-wrap: anywhere; }
+.chat .g { color: #aaa; } .chat .y { color: #ffff55; } .chat .gr { color: #55ff55; } .chat .r { color: #ff5555; } .chat .a { color: #FFC94A; }
+.actionbar { font: clamp(.66rem, 1.8vw, .95rem)/1 var(--pixel); color: #FFC94A; text-shadow: 2px 2px 0 #3a2a00; white-space: nowrap; }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 1.2rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* ==== end guide base ==== */
+
+/* ==== shared by the plugin pages: download row, install steps, the other plugins ==== */
+.by { font-size: .95rem; color: var(--muted); margin-bottom: -2rem; }
+.by b { color: var(--ink); font-weight: 600; }
+.get { display: flex; flex-wrap: wrap; gap: .6rem .8rem; align-items: center; margin-top: .4rem; }
+.get a { text-decoration: none; }
+.get .main { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600; }
+.get span { color: var(--muted); font-size: .9rem; }
+.install ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .5rem; max-width: 64ch; }
+.install li::marker { color: var(--accent); font-weight: 600; }
+.install code { font: .9em ui-monospace, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .05rem .3rem; overflow-wrap: anywhere; }
+.more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 2rem; }
+.more a { display: block; padding: .65rem 0; text-decoration: none; border-top: 1px solid var(--line); height: 100%; }
+.more a b { font-weight: 600; }
+.more a:hover b { text-decoration: underline; text-decoration-color: var(--accent); }
+.more a span { display: block; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+
+:root { --accent: #A33A3A; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent: #F07A70; }
+}
+:root[data-theme="dark"] { --accent: #F07A70; }
+
+code { font: .9em ui-monospace, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .05rem .3rem; }
+
+/* ---------- a generic chat app channel ---------- */
+.app { background: #24262B; color: #DDE0E4; border-radius: 8px; overflow: hidden; font: 15px/1.45 var(--body);
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(20, 40, 20, .55); }
+.app-head { display: flex; align-items: center; gap: .5rem; padding: .7rem 1rem; border-bottom: 1px solid #33363C; font-weight: 600; color: #F2F3F5; }
+.app-head .hash { color: #8A8F98; font-size: 1.25rem; line-height: 1; font-weight: 400; }
+.app-head .topic { font-weight: 400; color: #8A8F98; font-size: .85rem; margin-left: .4rem; padding-left: .7rem; border-left: 1px solid #3C4047;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.msgs { list-style: none; margin: 0; padding: .6rem 0 .9rem; }
+.msg { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: .9rem; padding: .1rem 1rem; }
+.msg.first { margin-top: .7rem; }
+.msg:hover { background: #2A2D33; }
+.msg .avatar { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; background: #3A2F32; display: grid; place-items: center; }
+.msg .avatar svg { width: 24px; height: 24px; image-rendering: pixelated; }
+.msg .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem; }
+.msg .author { font-weight: 600; color: #F2F3F5; }
+.msg .bot { font: 600 .62rem/1 var(--body); letter-spacing: .04em; background: #5D6B7E; color: #fff; border-radius: 3px; padding: .2rem .3rem .15rem; align-self: center; }
+.msg .time { font-size: .75rem; color: #8A8F98; }
+.msg p { margin: 0; overflow-wrap: anywhere; }
+.msg.cont { display: block; padding-left: calc(1rem + 40px + .9rem); }
+.msg.live p { border-left: 2px solid var(--accent); margin-left: -.6rem; padding-left: .5rem; }
+.mention { background: rgba(250, 200, 80, .22); color: #F7D58A; border-radius: 3px; padding: 0 2px; }
+.spoiler { background: #1A1B1E; color: transparent; border-radius: 3px; }
+.app code, .shown code { font: .88em/1 ui-monospace, Consolas, monospace; background: #1A1B1E; border: 0; padding: .1em .3em; border-radius: 3px; }
+
+/* ---------- the name check ---------- */
+.check { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem 2rem; align-items: start; }
+.fields { display: grid; gap: .9rem; }
+.field { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
+.field input, .field select { font: 400 1rem var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: .45rem .6rem; width: 100%; min-width: 0; }
+.field small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.presets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.presets .btn { font-size: .85rem; padding: .3rem .7rem; }
+.out { display: grid; gap: 1rem; min-width: 0; }
+.out h3 { font-family: var(--body); font-weight: 600; font-size: .95rem; margin-bottom: .35rem; }
+.out .sent { margin: 0; font: .92rem/1.5 ui-monospace, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: .55rem .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.out .sent .bs { color: var(--accent); font-weight: 700; }
+.out .shown { background: #24262B; color: #DDE0E4; border-radius: 6px; padding: .55rem .7rem; overflow-wrap: anywhere; }
+.out .shown.bad { box-shadow: inset 3px 0 0 var(--bad); }
+.out .why { font-size: .9rem; color: var(--muted); margin-top: .35rem; }
+
+.fmt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); gap: .9rem 1.2rem; align-items: end; }
+.fmt .result { grid-column: 1 / -1; }
+
+@media (max-width: 640px) {
+  .check, .fmt { grid-template-columns: 1fr; }
+  .app { font-size: 14px; }
+  .app-head .topic { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="by"><b>ShrubDeaths</b>, a plugin for Paper servers</p>
+  <header>
+    <div class="rule" aria-hidden="true"></div>
+    <h1>Death notices</h1>
+    <p class="lede">Every time a player dies, it gets posted to your Discord, worded exactly the way the game says it. There's nothing to type.</p>
+    <div class="get"><a class="btn main" href="https://github.com/Tann2019/shrub-deaths/releases/latest">Download</a><a class="btn" href="https://github.com/Tann2019/shrub-deaths">Code on GitHub</a><span>Version 1.1.0 for Paper 26.3, Java 25. Free, MIT licensed.</span></div>
+  </header>
+
+  <section aria-labelledby="feedTitle">
+    <h2 id="feedTitle">What it looks like</h2>
+    <div class="app" role="region" aria-label="Example chat channel">
+      <div class="app-head"><span class="hash" aria-hidden="true">#</span><span>minecraft</span><span class="topic">server chat and notices</span></div>
+      <ol class="msgs" id="msgs">
+        <li class="msg first">
+          <span class="avatar" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="0" width="6" height="5" fill="#E8E2D4"/><rect x="2" y="5" width="4" height="2" fill="#E8E2D4"/><rect x="2" y="2" width="1" height="2" fill="#2A2A2A"/><rect x="5" y="2" width="1" height="2" fill="#2A2A2A"/><rect x="3" y="6" width="1" height="1" fill="#9E9786"/><rect x="5" y="6" width="1" height="1" fill="#9E9786"/></svg></span>
+          <span class="meta"><span class="author">Server Bot</span><span class="bot">BOT</span><span class="time">Today at 8:12 PM</span></span>
+          <p>💀 Steve was slain by Zombie</p>
+        </li>
+        <li class="msg cont"><p>💀 Alex fell from a high place</p></li>
+        <li class="msg cont"><p>💀 Sam was blown up by Creeper</p></li>
+        <li class="msg cont"><p>💀 Steve tried to swim in lava</p></li>
+        <li class="msg cont live"><p id="liveMsg">💀 _Steve_ was slain by Zombie</p></li>
+      </ol>
+    </div>
+    <p class="note">The last line follows the name check below.</p>
+  </section>
+
+  <section aria-labelledby="checkTitle">
+    <h2 id="checkTitle">Names stay exactly as they are</h2>
+    <p>Discord turns <code>_this_</code> into italics and <code>**this**</code> into bold. Player names can have underscores, and name tags and weapon names can hold anything, so every Markdown character gets a backslash in front before the message is sent. It shows exactly as the game wrote it, and nobody gets pinged.</p>
+    <div class="check">
+      <div class="fields">
+        <label class="field">Player<input id="who" value="_Steve_" maxlength="16" autocomplete="off" spellcheck="false"><small>Real names only use letters, numbers and _</small></label>
+        <label class="field">Killed by<input id="by" value="Zombie" maxlength="40" autocomplete="off" spellcheck="false"><small>A mob, or a mob with a name tag</small></label>
+        <div class="presets" role="group" aria-label="Try one">
+          <button class="btn" type="button" data-who="_Steve_" data-by="Zombie">_Steve_</button>
+          <button class="btn" type="button" data-who="Alex" data-by="**Boss** the Zombie">**Boss**</button>
+          <button class="btn" type="button" data-who="Sam" data-by="@everyone">@everyone</button>
+          <button class="btn" type="button" data-who="x__x" data-by="||Herobrine||">||spoiler||</button>
+        </div>
+      </div>
+      <div class="out" aria-live="polite">
+        <div>
+          <h3>What the bot sends</h3>
+          <p class="sent" id="sent"></p>
+        </div>
+        <div>
+          <h3>What shows up</h3>
+          <div class="shown" id="shown"></div>
+        </div>
+        <div>
+          <h3>Without the backslashes it would be</h3>
+          <div class="shown bad" id="raw"></div>
+          <p class="why" id="why"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blocks" aria-label="What gets posted">
+    <div>
+      <h3>Posted</h3>
+      <ul class="chips yes">
+        <li>Every player death</li><li>The game's own wording, in English</li><li>Name tags and weapon names, as typed</li>
+        <li>In the channel you choose</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not posted</h3>
+      <ul class="chips no">
+        <li>Mob and pet deaths</li><li>Deaths with no death message</li><li>Anything while it's turned off</li><li>Pings, even @everyone</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="adminTitle" style="display:grid;gap:1.6rem">
+    <h2 id="adminTitle">For admins</h2>
+    <p>It posts through a Discord webhook: one URL from the channel's settings, and no bot to run. If you leave the webhook blank and already use the <a href="https://modrinth.com/plugin/discord-statusbot">Discord Statusbot</a> plugin, it posts as that bot instead, in every channel it's registered in. If neither is set up, nothing is posted and the console says why. A death with no message (one another plugin blanked out, say) isn't posted either.</p>
+    <div class="ref">
+      <dl>
+        <div><dt><kbd>/shrubdeaths preview</kbd></dt><dd>Shows the line it would post, using you as the example, and where it would go. Posts nothing.</dd></div>
+        <div><dt><kbd>/shrubdeaths test</kbd></dt><dd>Posts <span class="mc">🧪 Death messages are hooked up. Example: …</span> and tells you whether it arrived.</dd></div>
+        <div><dt><kbd>/shrubdeaths reload</kbd></dt><dd>Reads the config again after you change it.</dd></div>
+        <div><dt>Who can</dt><dd>Ops (<kbd>shrubdeaths.admin</kbd>).</dd></div>
+      </dl>
+      <dl>
+        <div><dt><kbd>discord-webhook: ""</kbd></dt><dd>The webhook URL. Keep it secret: anyone who has it can post in that channel.</dd></div>
+        <div><dt><kbd>enabled: true</kbd></dt><dd>Set it to false to stop posting.</dd></div>
+        <div><dt><kbd>format: "💀 %message%"</kbd></dt><dd>The line that's posted. <kbd>%message%</kbd> is the death message, <kbd>%player%</kbd> the player's name, <kbd>%world%</kbd> the Overworld, the Nether or the End. Markdown in the format is escaped too, so it shows as typed.</dd></div>
+      </dl>
+    </div>
+    <div class="fmt">
+      <label class="field">format<input id="fmt" value="💀 %message%" maxlength="120" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Died in
+        <select id="world"><option>the Overworld</option><option>the Nether</option><option>the End</option></select>
+      </label>
+      <div class="result">
+        <div class="shown" id="fmtOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="note">The format above is the default; a server can change it. Try <kbd>%player% died in %world%: %message%</kbd>.</p>
+  </section>
+
+  <section class="install" aria-labelledby="installTitle">
+    <h2 id="installTitle">Put it on your server</h2>
+    <ol>
+      <li>Download the jar from the <a href="https://github.com/Tann2019/shrub-deaths/releases/latest">latest release</a> and put it in your server's <code>plugins/</code> folder.</li>
+      <li>Restart the server.</li>
+      <li>In Discord, open a channel's settings, then Integrations, then Webhooks, and copy a new webhook's URL into <code>discord-webhook</code> in <code>plugins/ShrubDeaths/config.yml</code>.</li>
+      <li>Type <kbd>/shrubdeaths reload</kbd>, then <kbd>/shrubdeaths test</kbd>.</li>
+    </ol>
+  </section>
+
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">More plugins</h2>
+    <ul>
+      <li><a href="https://tann2019.github.io/shrub-post/"><b>Mail and bounties</b><span>Letters, parcels and a bounty board that work while players are offline.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-goals/"><b>Weekly goals</b><span>One shared target a week. Everyone who helps gets the reward.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-landmarks/"><b>Landmarks</b><span>Name places, pin them on the web map and follow an arrow back.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-afk/"><b>AFK and stats</b><span>Idle players fade to grey, and anyone can look up stats.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-sort/"><b>Sorted chests</b><span>Sneak and right-click a chest to sort it in creative order.</span></a></li>
+      <li><a href="https://tann2019.github.io/crystal-trainer/"><b>Crystal practice</b><span>Kits, duels, battles and dummies for a PvP practice server.</span></a></li>
+      <li><a href="https://tann2019.github.io/via-indignata/"><b>Fast travel by road</b><span>Fast travel between signs, but only along roads you built.</span></a></li>
+    </ul>
+  </section>
+
+  <footer><span>Not an official Minecraft or Discord product.</span><a href="https://github.com/Tann2019/shrub-deaths/issues">Report a problem</a></footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  // The plugin's MARKDOWN pattern, ([\\*_~`|>#\[\]()-]): each of these gets a backslash in front.
+  const ONE = /[\\*_~`|>#\[\]()-]/;
+  const html = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // Same order as the plugin: %message% first, then %player%, then %world%, each replaced everywhere.
+  const format = (fmt, player, message, world) =>
+    fmt.split("%message%").join(message).split("%player%").join(player).split("%world%").join(world);
+
+  // What the bot sends, with the added backslashes picked out.
+  function sentHtml(line) {
+    let out = "";
+    for (const ch of line) out += ONE.test(ch) ? '<span class="bs">\\</span>' + html(ch) : html(ch);
+    return out;
+  }
+
+  // A rough idea of what Discord would make of the line with no backslashes.
+  function markdown(line) {
+    return html(line)
+      .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler" title="spoiler">$1</span>')
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .replace(/__(.+?)__/g, "<u>$1</u>")
+      .replace(/(^|[^*])\*(?!\s)([^*]+?)\*(?!\*)/g, "$1<i>$2</i>")
+      .replace(/(^|[^\w])_(?!\s)(.+?)_(?!\w)/g, "$1<i>$2</i>")
+      .replace(/~~(.+?)~~/g, "<s>$1</s>")
+      .replace(/`(.+?)`/g, "<code>$1</code>")
+      .replace(/@(everyone|here)\b/g, '<span class="mention">@$1</span>');
+  }
+
+  function why(line, raw) {
+    const notes = [];
+    if (/<i>/.test(raw)) notes.push("the underscores or stars would vanish and part of it would turn italic");
+    if (/<b>/.test(raw)) notes.push("the stars would vanish and it would turn bold");
+    if (/<u>/.test(raw)) notes.push("double underscores would underline it");
+    if (/spoiler/.test(raw)) notes.push("the name would hide behind a spoiler");
+    if (/<s>|<code>/.test(raw)) notes.push("it would be struck through or shown as code");
+    let text = notes.length ? "Without them, " + notes.join(", and ") + "." : "Nothing here needs escaping, so it looks the same either way.";
+    if (/@(everyone|here)\b/.test(line)) text += " @everyone has no Markdown in it, so it isn't escaped, but the bot posts with mentions switched off: nobody gets notified.";
+    return text;
+  }
+
+  const who = $("who"), by = $("by"), fmt = $("fmt"), world = $("world");
+  function update() {
+    const player = who.value || "Steve", killer = by.value || "Zombie";
+    const message = player + " was slain by " + killer;
+    const line = format(fmt.value, player, message, world.value);
+    const raw = markdown(line);
+    $("sent").innerHTML = sentHtml(line);
+    $("shown").textContent = line;
+    $("raw").innerHTML = raw;
+    $("why").textContent = why(line, raw);
+    $("liveMsg").textContent = line;
+    $("fmtOut").textContent = line;
+  }
+  [who, by, fmt].forEach(el => el.addEventListener("input", update));
+  world.addEventListener("change", update);
+  document.querySelectorAll(".presets .btn").forEach(b => b.addEventListener("click", () => {
+    who.value = b.dataset.who;
+    by.value = b.dataset.by;
+    update();
+  }));
+  update();
+})();
+</script>
+</body>
+</html>

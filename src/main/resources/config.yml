@@ -1,0 +1,14 @@
+# ShrubDeaths: player death messages, posted to Discord. Apply changes with /shrubdeaths reload,
+# then check them with /shrubdeaths preview (posts nothing) or /shrubdeaths test.
+
+enabled: true
+
+# Where to post. Paste a Discord webhook URL here (channel settings > Integrations > Webhooks).
+# Keep it secret: anyone who has it can post in that channel.
+# Left blank, messages go through the Discord Statusbot plugin instead, if you run it, to every
+# channel it's registered in.
+discord-webhook: ""
+
+# %message% is the death message exactly as the game shows it ("Steve was slain by Zombie").
+# Also available: %player% and %world% (the Overworld / the Nether / the End).
+format: "💀 %message%"
